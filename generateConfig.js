@@ -10,20 +10,6 @@ const tmpPath = require('os').tmpdir()
 async function generateConfig() {
   global.cnIp = generateRandomChineseIP()
   try {
-    const res = await register_anonimous()
-    const cookie = res.body.cookie
-    if (cookie) {
-      const cookieObj = cookieToJson(cookie)
-      fs.writeFileSync(
-        path.resolve(tmpPath, 'anonymous_token'),
-        cookieObj.MUSIC_A,
-        'utf-8',
-      )
-    }
-  } catch (error) {
-    console.log(error)
-  }
-  try {
     let currentPublicKey = {}
     try {
       currentPublicKey = JSON.parse(
@@ -36,6 +22,20 @@ async function generateConfig() {
       JSON.stringify(publicKey),
       'utf-8',
     )
+  } catch (error) {
+    console.log(error)
+  }
+  try {
+    const res = await register_anonimous()
+    const cookie = res.body.cookie
+    if (cookie) {
+      const cookieObj = cookieToJson(cookie)
+      fs.writeFileSync(
+        path.resolve(tmpPath, 'anonymous_token'),
+        cookieObj.MUSIC_A,
+        'utf-8',
+      )
+    }
   } catch (error) {
     console.log(error)
   }

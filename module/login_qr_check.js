@@ -20,10 +20,21 @@ module.exports = async (query, request) => {
     }
     return result
   } catch (error) {
+    // request() rejects with { status, body, cookie }: surface the real
+    // upstream error (e.g. code -462 "请完成验证操作") instead of masking
+    // it. Previously this referenced `result` (scoped inside try), which
+    // threw ReferenceError and server.js turned it into a bare 404.
+    const body =
+      error && error.body && typeof error.body === 'object'
+        ? error.body
+        : {
+            code: (error && error.status) || 500,
+            message: (error && error.message) || '请求失败',
+          }
     return {
       status: 200,
-      body: {},
-      cookie: result.cookie,
+      body,
+      cookie: (error && error.cookie) || [],
     }
   }
 }
